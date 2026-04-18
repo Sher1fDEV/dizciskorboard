@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<title>DIZCI SKOR — Overlay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@500;600;700&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/overlay.css">
+</head>
+<body>
+  <div id="scoreboard" class="scoreboard">
+    <div class="live-badge" id="liveBadge">
+      <span class="live-dot" id="liveDot"></span>
+      <span class="minute" id="minute">—</span>
+    </div>
+
+    <!-- gol anı radial burst çizgileri -->
+    <div class="burst-layer" id="burstLayer"></div>
+
+    <div class="main">
+      <div class="team home">
+        <div class="logo-wrap"><img class="team-logo" id="homeLogo" alt="" /></div>
+        <div class="team-meta">
+          <span class="accent" id="homeAccent"></span>
+          <span class="name" id="homeName">—</span>
+        </div>
+      </div>
+
+      <div class="score-block">
+        <div class="digit-wrap">
+          <span class="digit" id="homeScore" data-v="0">0</span>
+          <div class="confetti" id="homeConfetti"></div>
+        </div>
+        <span class="sep">–</span>
+        <div class="digit-wrap">
+          <span class="digit" id="awayScore" data-v="0">0</span>
+          <div class="confetti" id="awayConfetti"></div>
+        </div>
+      </div>
+
+      <div class="team away">
+        <div class="team-meta">
+          <span class="name" id="awayName">—</span>
+          <span class="accent" id="awayAccent"></span>
+        </div>
+        <div class="logo-wrap"><img class="team-logo" id="awayLogo" alt="" /></div>
+      </div>
+    </div>
+
+    <div class="event-strip" id="eventStrip">
+      <div class="event-content" id="eventContent">
+        <span class="ev-min" id="evMin"></span>
+        <span class="ev-icon" id="evIcon"></span>
+        <span class="ev-label" id="evLabel"></span>
+        <span class="ev-text" id="evText"></span>
+      </div>
+      <div class="event-progress" id="eventProgress"></div>
+    </div>
+  </div>
+
+  <!-- maç anı banner (kickoff / HT / FT / ET / P) -->
+  <div id="momentBanner" class="moment-banner" aria-hidden="true">
+    <div class="moment-sub" id="momentSub"></div>
+    <div class="moment-text" id="momentText"></div>
+  </div>
+
+  <!-- fullscreen gol animasyonu -->
+  <div id="goalLayer" class="goal-layer" aria-hidden="true">
+    <div class="goal-veil"></div>
+    <div class="goal-text-wrap">
+      <div class="goal-team" id="goalTeam"></div>
+      <div class="goal-text">GOOOL!</div>
+    </div>
+  </div>
+
+  <script src="/static/overlay.js"></script>
+</body>
+</html>

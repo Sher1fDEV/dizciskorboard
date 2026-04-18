@@ -1,0 +1,475 @@
+/* OBS browser source — 1920x1080 transparent. Scoreboard sağ üstte. */
+html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; width: 100vw; height: 100vh; font-family: 'Inter', system-ui, sans-serif; color: #fff; }
+
+/* ---------------- Scoreboard (Dark Broadcast) ---------------- */
+.scoreboard {
+  position: fixed;
+  top: 32px;
+  right: 32px;
+  width: 560px;
+  border-radius: 14px;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(18, 22, 34, 0.92) 0%, rgba(10, 12, 20, 0.90) 100%);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.35),
+    0 10px 28px rgba(0, 0, 0, 0.5),
+    0 24px 50px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+  color: #f4f6fa;
+  user-select: none;
+  animation: slidein 520ms cubic-bezier(.2,.9,.2,1) both;
+  isolation: isolate;
+}
+@keyframes slidein {
+  0%   { opacity: 0; transform: translateX(30px) scale(0.97); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+.scoreboard.shake { animation: shake 420ms ease; }
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  15%     { transform: translateX(-6px); }
+  35%     { transform: translateX(5px); }
+  55%     { transform: translateX(-4px); }
+  75%     { transform: translateX(3px); }
+}
+
+/* üst shimmer huzmesi (card'ın üstünde kayan ışık) */
+.scoreboard::before {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,0.0) 38%, rgba(255,255,255,0.10) 50%, rgba(255,255,255,0.0) 62%, transparent 100%);
+  transform: translateX(-100%);
+  animation: shimmer 12s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+@keyframes shimmer {
+  0%   { transform: translateX(-100%); }
+  12%  { transform: translateX(100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* ambient renk halosu — canlı maçta nefes alır */
+.scoreboard::after {
+  content: "";
+  position: absolute; inset: -30px;
+  background:
+    radial-gradient(50% 60% at 18% 50%, var(--home-accent, #2563eb) 0%, transparent 55%),
+    radial-gradient(50% 60% at 82% 50%, var(--away-accent, #ef4444) 0%, transparent 55%);
+  opacity: 0.15;
+  filter: blur(32px);
+  z-index: -1;
+  pointer-events: none;
+}
+.scoreboard.live::after { animation: breathe 6s ease-in-out infinite; }
+@keyframes breathe {
+  0%,100% { opacity: 0.12; }
+  50%     { opacity: 0.24; }
+}
+
+/* gol anında scoreboard glow swell */
+.scoreboard.glow-swell {
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.35),
+    0 10px 28px rgba(0, 0, 0, 0.5),
+    0 24px 50px rgba(0, 0, 0, 0.35),
+    0 0 40px var(--swell-color, #22d3ee),
+    0 0 80px var(--swell-color, #22d3ee),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+  animation: glowswell 600ms ease;
+}
+@keyframes glowswell {
+  0%   { box-shadow: 0 2px 4px rgba(0,0,0,0.35), 0 10px 28px rgba(0,0,0,0.5), 0 24px 50px rgba(0,0,0,0.35), 0 0 0px var(--swell-color), 0 0 0px var(--swell-color), inset 0 1px 0 rgba(255,255,255,0.10), inset 0 -1px 0 rgba(0,0,0,0.5); }
+  40%  { box-shadow: 0 2px 4px rgba(0,0,0,0.35), 0 10px 28px rgba(0,0,0,0.5), 0 24px 50px rgba(0,0,0,0.35), 0 0 40px var(--swell-color), 0 0 80px var(--swell-color), inset 0 1px 0 rgba(255,255,255,0.10), inset 0 -1px 0 rgba(0,0,0,0.5); }
+  100% { box-shadow: 0 2px 4px rgba(0,0,0,0.35), 0 10px 28px rgba(0,0,0,0.5), 0 24px 50px rgba(0,0,0,0.35), 0 0 0px var(--swell-color), 0 0 0px var(--swell-color), inset 0 1px 0 rgba(255,255,255,0.10), inset 0 -1px 0 rgba(0,0,0,0.5); }
+}
+
+/* gol anı radial burst çizgileri */
+.burst-layer {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: visible;
+}
+.burst-ray {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 3px; height: 90px;
+  background: linear-gradient(to top, var(--ray-color, #22d3ee) 0%, transparent 100%);
+  transform-origin: center bottom;
+  border-radius: 2px;
+  opacity: 0;
+  animation: rayburst 600ms ease-out forwards;
+  filter: drop-shadow(0 0 6px var(--ray-color, #22d3ee));
+}
+@keyframes rayburst {
+  0%   { transform: var(--tf, rotate(0)) scaleY(0.2); opacity: 0; }
+  25%  { opacity: 1; }
+  100% { transform: var(--tf, rotate(0)) scaleY(1.6) translateY(-30px); opacity: 0; }
+}
+
+/* ---- canlı rozet (sağ üst köşe) ---- */
+.live-badge {
+  position: absolute;
+  top: 10px; right: 12px;
+  display: none;
+  align-items: center; gap: 7px;
+  padding: 4px 10px;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  z-index: 3;
+  backdrop-filter: blur(4px);
+}
+.live-badge.visible { display: inline-flex; }
+.live-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #ef4444;
+  opacity: 0; transition: opacity .2s;
+  box-shadow: 0 0 0 0 rgba(239,68,68,0.7);
+}
+.live-dot.on { opacity: 1; animation: livepulse 1.6s ease-in-out infinite; }
+@keyframes livepulse {
+  0%   { box-shadow: 0 0 0 0 rgba(239,68,68,0.7); }
+  70%  { box-shadow: 0 0 0 7px rgba(239,68,68,0); }
+  100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+}
+.minute {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 600; font-style: italic;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- ana satır: home | skor | away ---- */
+.main {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 18px 20px;
+  gap: 16px;
+  z-index: 2;
+}
+
+.team {
+  display: flex; align-items: center; gap: 14px;
+  min-width: 0;
+}
+.team.home { justify-content: flex-start; }
+.team.away { justify-content: flex-end; }
+
+.logo-wrap {
+  width: 48px; height: 48px;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.team-logo {
+  max-width: 100%; max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.55));
+  will-change: transform;
+}
+.scoreboard.live .team.home .team-logo { animation: floatlogo 4.2s ease-in-out infinite; }
+.scoreboard.live .team.away .team-logo { animation: floatlogo 4.2s ease-in-out infinite .8s; }
+@keyframes floatlogo {
+  0%,100% { transform: translateY(0); }
+  50%     { transform: translateY(-2px); }
+}
+.team-logo:not([src]), .team-logo[src=""] { visibility: hidden; }
+
+.team-meta {
+  display: flex; align-items: center; gap: 10px;
+  min-width: 0;
+}
+.team.home .team-meta { flex-direction: row; }
+.team.away .team-meta { flex-direction: row-reverse; }
+
+.accent {
+  width: 3px; height: 30px;
+  border-radius: 3px;
+  background: var(--c, #2563eb);
+  box-shadow: 0 0 10px var(--c, #2563eb);
+  flex-shrink: 0;
+}
+
+.name {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 150px;
+}
+
+/* ---- skor ---- */
+.score-block {
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 14px;
+  position: relative;
+}
+.digit-wrap {
+  position: relative;
+  height: 54px;
+  min-width: 36px;
+  display: flex; align-items: center; justify-content: center;
+  overflow: visible;
+}
+.digit {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 600;
+  font-style: italic;
+  font-size: 54px;
+  line-height: 1;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.5px;
+  display: inline-block;
+  min-width: 36px;
+  text-align: center;
+  text-shadow: 0 3px 8px rgba(0,0,0,0.5), 0 1px 0 rgba(0,0,0,0.3);
+  position: relative;
+}
+.score-block .sep {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 500;
+  font-size: 36px;
+  color: rgba(255,255,255,0.35);
+  font-style: italic;
+}
+
+/* slot-machine (odometer) flip: eski rakam yukarı kaçar, yeni alttan gelir */
+.digit.slot { animation: slotflip .55s cubic-bezier(.2,.9,.2,1); }
+@keyframes slotflip {
+  0%   { transform: translateY(0) scale(1); opacity: 1; filter: none; }
+  35%  { transform: translateY(-60%) scale(0.88); opacity: 0; filter: brightness(1.6) drop-shadow(0 0 12px var(--flip-color, rgba(255,255,255,0.7))); }
+  36%  { transform: translateY(60%) scale(0.88); opacity: 0; }
+  70%  { transform: translateY(10%) scale(1.08); opacity: 1; filter: brightness(1.3) drop-shadow(0 0 8px var(--flip-color, rgba(255,255,255,0.6))); }
+  100% { transform: translateY(0) scale(1); opacity: 1; filter: none; }
+}
+
+/* skor confetti */
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 5;
+}
+.confetti-piece {
+  position: absolute;
+  top: 10%; left: 50%;
+  width: 5px; height: 5px;
+  border-radius: 1px;
+  background: var(--c, #22d3ee);
+  opacity: 0;
+  animation: confetti 900ms cubic-bezier(.2,.7,.3,1) forwards;
+}
+@keyframes confetti {
+  0%   { transform: translate(-50%, 0) rotate(0deg); opacity: 1; }
+  20%  { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx, 0px)), var(--dy, 60px)) rotate(var(--rot, 360deg)); opacity: 0; }
+}
+
+/* ---- event strip (alt ticker, manuel) ---- */
+.event-strip {
+  position: relative;
+  z-index: 2;
+  height: 0;
+  overflow: hidden;
+  border-top: 0 solid rgba(255,255,255,0.06);
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.25));
+  transition: height .35s ease, border-top-width .3s ease;
+}
+.event-strip.visible {
+  height: 42px;
+  border-top-width: 1px;
+}
+.event-strip.flash {
+  animation: evflash .7s ease;
+}
+@keyframes evflash {
+  0%   { background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.25)); }
+  35%  { background: linear-gradient(180deg, var(--ev-tint-strong, rgba(124,92,255,0.32)), var(--ev-tint-soft, rgba(124,92,255,0.12))); }
+  100% { background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.25)); }
+}
+
+.event-content {
+  display: flex; align-items: center; gap: 10px;
+  height: 42px;
+  padding: 0 18px;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  color: #e7e9ef;
+  letter-spacing: 0.3px;
+}
+.event-content.slide-out { animation: evslideout .3s ease forwards; }
+.event-content.slide-in { animation: evslidein .45s cubic-bezier(.2,.9,.2,1); }
+@keyframes evslideout {
+  0%   { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-100%); opacity: 0; }
+}
+@keyframes evslidein {
+  0%   { transform: translateY(100%); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.event-strip .ev-min {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 600; font-style: italic;
+  font-size: 15px;
+  color: #fff;
+  min-width: 34px;
+  font-variant-numeric: tabular-nums;
+}
+.event-strip .ev-icon { font-size: 16px; }
+.event-strip .ev-label {
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ev-color, #fff);
+}
+.event-strip .ev-text {
+  color: rgba(255,255,255,0.85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* event strip progress bar (transition + transform inline style ile yönetilir) */
+.event-progress {
+  position: absolute;
+  left: 0; bottom: 0;
+  height: 2px;
+  width: 100%;
+  background: var(--ev-color, #22d3ee);
+  transform-origin: left center;
+  transform: scaleX(0);
+  box-shadow: 0 0 6px var(--ev-color, #22d3ee);
+}
+
+/* ---- maç anı banner ---- */
+.moment-banner {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 200;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 22px 56px;
+  background: linear-gradient(180deg, rgba(14,18,28,0.92), rgba(8,10,16,0.92));
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 12px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px var(--moment-color, #22d3ee);
+}
+.moment-banner.on {
+  animation: momentin 2600ms cubic-bezier(.2,.8,.2,1) forwards;
+}
+@keyframes momentin {
+  0%   { opacity: 0; transform: translate(-50%, -20%); }
+  12%  { opacity: 1; transform: translate(-50%, -50%); }
+  82%  { opacity: 1; transform: translate(-50%, -50%); }
+  100% { opacity: 0; transform: translate(-50%, -80%); }
+}
+.moment-sub {
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 6px;
+  color: var(--moment-color, #22d3ee);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.moment-text {
+  font-family: 'Anton', 'Oswald', sans-serif;
+  font-weight: 400; font-style: italic;
+  font-size: 72px;
+  line-height: 1;
+  letter-spacing: 4px;
+  color: #fff;
+  text-transform: uppercase;
+  text-shadow: 0 4px 14px rgba(0,0,0,0.5), 0 0 24px var(--moment-color, #22d3ee);
+}
+
+/* ---------------- Gol animasyonu ---------------- */
+.goal-layer {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+.goal-layer.on { opacity: 1; }
+
+.goal-veil {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(60% 60% at 50% 50%, var(--team, #2563eb) 0%, transparent 60%),
+    linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.55) 100%);
+  opacity: 0;
+}
+.goal-layer.on .goal-veil { animation: veil 3.2s ease forwards; }
+@keyframes veil {
+  0%   { opacity: 0; backdrop-filter: blur(0px); }
+  15%  { opacity: 0.85; backdrop-filter: blur(6px); }
+  80%  { opacity: 0.85; backdrop-filter: blur(6px); }
+  100% { opacity: 0; backdrop-filter: blur(0px); }
+}
+
+.goal-text-wrap {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 10px;
+}
+.goal-team {
+  font-weight: 700; font-size: 28px; letter-spacing: 8px;
+  color: #fff; text-transform: uppercase;
+  opacity: 0; transform: translateY(20px);
+}
+.goal-layer.on .goal-team { animation: teamin 3.2s ease forwards; }
+@keyframes teamin {
+  0%   { opacity: 0; transform: translateY(20px); }
+  20%  { opacity: 1; transform: translateY(0); }
+  85%  { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+
+.goal-text {
+  font-family: 'Anton', 'Oswald', sans-serif;
+  font-weight: 400; font-style: italic;
+  font-size: 280px; line-height: 0.9;
+  letter-spacing: -4px;
+  color: var(--team, #2563eb);
+  text-shadow:
+    0 0 24px rgba(0,0,0,0.6),
+    0 0 60px var(--team, #2563eb),
+    0 6px 0 rgba(0,0,0,0.35);
+  transform: scale(0.2);
+  opacity: 0;
+}
+.goal-layer.on .goal-text { animation: goaltext 3.2s cubic-bezier(.2,.9,.2,1) forwards; }
+@keyframes goaltext {
+  0%   { transform: scale(0.2); opacity: 0; }
+  12%  { transform: scale(1.25); opacity: 1; }
+  20%  { transform: scale(1) rotate(-1deg); }
+  22%  { transform: scale(1.02) rotate(1deg); }
+  24%  { transform: scale(1) rotate(0); }
+  85%  { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.6); opacity: 0; }
+}

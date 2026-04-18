@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>DIZCI SKOR — Kontrol Paneli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/admin.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="badge">DIZCI SKOR</span>
+      <span class="sub">Kontrol Paneli</span>
+    </div>
+    <div class="overlay-url">
+      <label>Overlay URL (OBS Browser Source)</label>
+      <div class="copy">
+        <input id="overlayUrl" readonly />
+        <button id="copyBtn">Kopyala</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <h2>Maç</h2>
+      <div class="row">
+        <input id="fixtureId" type="text" inputmode="numeric" placeholder="Fixture ID (örn. 1394697)" />
+        <button id="startBtn" class="primary">Başlat</button>
+        <button id="stopBtn">Durdur</button>
+      </div>
+      <div class="row">
+        <input id="fixtureDate" type="date" />
+        <button id="loadFixtures">Bugünün maçlarını getir</button>
+        <span id="fixturesInfo" class="muted"></span>
+      </div>
+      <div id="fixturesList" class="fixtures-list"></div>
+
+      <div id="matchCard" class="match-card">
+        <div class="team"><span class="short" id="homeShort">—</span><span class="name" id="homeName">—</span></div>
+        <div class="score"><span id="homeScore">0</span><span class="dash">-</span><span id="awayScore">0</span></div>
+        <div class="team away"><span class="name" id="awayName">—</span><span class="short" id="awayShort">—</span></div>
+      </div>
+      <div class="status-row">
+        <span id="statusChip" class="chip">—</span>
+        <span id="minuteChip" class="chip">—'</span>
+        <span id="lastUpdate" class="muted">Son güncelleme: —</span>
+      </div>
+      <div id="errorBox" class="error hidden"></div>
+
+      <h3>Manuel Skor</h3>
+      <div class="manual">
+        <div><label>Ev Sahibi</label><div><button data-team="home" data-delta="-1">−1</button><button data-team="home" data-delta="1" class="primary">+1</button></div></div>
+        <div><label>Deplasman</label><div><button data-team="away" data-delta="-1">−1</button><button data-team="away" data-delta="1" class="primary">+1</button></div></div>
+        <div><label>Skor Sıfırla</label><button id="resetScore">0 - 0</button></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>API Keyler</h2>
+      <p class="hint">.env içinde <code>API_FOOTBALL_KEYS=k1,k2,k3</code>. Aktif key'in kotası dolunca otomatik sıradakine geçer.</p>
+      <div id="keysList" class="keys"></div>
+    </section>
+
+    <section class="card full">
+      <h2>Maç Olayları</h2>
+      <p class="hint">Manuel ticker — overlay'in altında slide-in ile gösterilir. Gol animasyonu tetiklenmez (sadece yazı).</p>
+      <div class="event-form">
+        <input id="evMinute" type="number" min="0" max="150" placeholder="dk" />
+        <select id="evType">
+          <option value="goal">⚽ Gol</option>
+          <option value="penalty">🎯 Penaltı</option>
+          <option value="yellow">🟨 Sarı Kart</option>
+          <option value="red">🟥 Kırmızı Kart</option>
+          <option value="sub">🔄 Değişiklik</option>
+          <option value="injury">⏱ Uzatma dk</option>
+          <option value="other">❗ Diğer</option>
+        </select>
+        <input id="evText" type="text" placeholder="Oyuncu / açıklama (opsiyonel)" />
+        <button id="addEvent" class="primary">Ekle</button>
+        <button id="clearEvents">Tümünü sil</button>
+      </div>
+      <div id="eventsList" class="events-list"></div>
+    </section>
+
+    <section class="card full">
+      <h2>Polling Aralıkları (saniye)</h2>
+      <p class="hint">Her maç bandı için kaç saniyede bir API çağrısı yapılacağını ayarla. 5–3600 arası.</p>
+      <table class="intervals">
+        <thead><tr><th>Band</th><th>Açıklama</th><th>Saniye</th></tr></thead>
+        <tbody id="intervalsBody"></tbody>
+      </table>
+      <div class="row">
+        <label class="toggle"><input type="checkbox" id="minimalAnim" /> Minimal animasyon modu (sadece skor flip, GOOOL! kapalı)</label>
+      </div>
+      <div class="row">
+        <label class="toggle"><input type="checkbox" id="manualMode" /> <strong>Manuel mod</strong> — API skor çekmez; başlatırken logo/takım tek seferlik gelir, gerisi +/- butonlarıyla</label>
+      </div>
+      <div class="row">
+        <button id="saveConfig" class="primary">Kaydet</button>
+        <button id="resetConfig">Varsayılana dön</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/admin.js"></script>
+</body>
+</html>
